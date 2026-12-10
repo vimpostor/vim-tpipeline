@@ -1,4 +1,7 @@
 local split_pattern = vim.g.tpipeline_fillchar .. '+'
+-- nvim_eval_statusline only accepts single-width fillchars, which excludes control characters like g:tpipeline_fillchar.
+-- Evaluate with the noncharacter U+FDD0 instead, which never occurs in real text, and swap it back afterwards
+local eval_fillchar = '\239\183\144'
 
 local M = {
 	was_bold = false,
@@ -36,7 +39,7 @@ function M.color(grp)
 end
 
 function M.eval_stl(stl, width)
-	local evl = vim.api.nvim_eval_statusline(stl, {fillchar = vim.g.tpipeline_fillchar, highlights = 1, use_tabline = vim.g.tpipeline_tabline, maxwidth = width})
+	local evl = vim.api.nvim_eval_statusline(stl, {fillchar = eval_fillchar, highlights = 1, use_tabline = vim.g.tpipeline_tabline, maxwidth = width})
 	local res = evl.str
 	local i = 0
 	for k, hl in pairs(evl.highlights) do
@@ -45,7 +48,7 @@ function M.eval_stl(stl, width)
 		res = vim.fn.strpart(res, 0, hl.start + i) .. grp .. vim.fn.strpart(res, hl.start + i)
 		i = i + string.len(grp)
 	end
-	return res
+	return (res:gsub(eval_fillchar, vim.g.tpipeline_fillchar))
 end
 
 function M.update()
