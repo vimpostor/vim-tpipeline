@@ -1,4 +1,5 @@
-local split_pattern = vim.g.tpipeline_fillchar .. '+'
+-- Lua can't repeat a multi-byte character, so "XY" becomes "X[XY]*Y"
+local split_pattern = vim.g.tpipeline_fillchar:gsub('(.)(.)', '%1[%1%2]*%2')
 
 local M = {
 	was_bold = false,
@@ -67,7 +68,7 @@ function M.update()
 		local i = 1
 		local start = 1
 		while i <= res:len() and res:sub(i, i) == retry:sub(i, i) do
-			if res:sub(i, i) ~= vim.g.tpipeline_fillchar then
+			if not vim.g.tpipeline_fillchar:find(res:sub(i, i), 1, true) then
 				start = i
 			end
 			i = i + 1
