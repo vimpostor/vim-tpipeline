@@ -124,7 +124,7 @@ func tpipeline#initialize()
 	let s:has_modechgd = exists('##ModeChanged')
 
 	if s:is_nvim
-		let g:tpipeline_fillchar = ""
+		let g:tpipeline_fillchar = "\u0378"
 
 		if exists('#User#TpipelineSize')
 			call tpipeline#util#set_custom_size()

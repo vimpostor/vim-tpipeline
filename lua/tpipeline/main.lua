@@ -1,4 +1,4 @@
-local split_pattern = vim.g.tpipeline_fillchar .. '+'
+local split_pattern = vim.g.tpipeline_fillchar .. "\\+"
 
 local M = {
 	was_bold = false,
@@ -58,21 +58,22 @@ function M.update()
 	end
 
 	local res = M.eval_stl(stl, vim.g.tpipeline_size)
+	local split = vim.fn.split(res, split_pattern, true)
 
-	if #vim.split(res, split_pattern) <= 2 then
-		res = res:gsub(split_pattern, '%%=')
+	if #split <= 2 then
+		res = table.concat(split, '%=')
 	else
 		-- sometimes the split point is not unique, in which case we have to find it out manually
 		local retry = M.eval_stl(stl, vim.g.tpipeline_size + 2)
 		local i = 1
 		local start = 1
 		while i <= res:len() and res:sub(i, i) == retry:sub(i, i) do
-			if res:sub(i, i) ~= vim.g.tpipeline_fillchar then
+			if res:sub(i, i + 1) ~= vim.g.tpipeline_fillchar and res:sub(i - 1, i) ~= vim.g.tpipeline_fillchar then
 				start = i
 			end
 			i = i + 1
 		end
-		res = string.gsub(res:sub(1, start), vim.g.tpipeline_fillchar, ' ') .. string.gsub(res:sub(start + 1, i - 1), split_pattern, '%%=') .. string.gsub(res:sub(i), vim.g.tpipeline_fillchar, ' ')
+		res = string.gsub(res:sub(1, start), vim.g.tpipeline_fillchar, ' ') .. "%=" .. string.gsub(res:sub(i), vim.g.tpipeline_fillchar, ' ')
 	end
 
 	return res
